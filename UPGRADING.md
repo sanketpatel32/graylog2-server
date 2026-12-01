@@ -29,6 +29,30 @@ following locations where they are displayed:
 - The Vulnerabilities tab in the asset details
 - The `vulnerability_count_*` fields of messages in the Asset History stream
 
+### AMQP Inputs Now Verify TLS Certificates
+
+AMQP inputs with "Enable TLS?" turned on now verify the broker's certificate and hostname. Previously, they
+accepted any certificate. The change comes with the update of the RabbitMQ Java client to 5.38.0, which fixes
+[CVE-2026-63336](https://github.com/advisories/GHSA-5m9f-rphj-c435).
+
+After the upgrade, an AMQP input with TLS enabled fails to connect if:
+
+- the broker certificate is self-signed or issued by a CA that is not in the trust store of Graylog's JVM
+- the broker certificate has expired or is not valid yet
+- the broker certificate does not contain the configured "Broker hostname". An IP address must be listed as
+  an IP address in the certificate.
+
+To fix a failing input, do one of the following:
+
+- Add the CA certificate to the trust store of Graylog's JVM and use a broker hostname that the certificate
+  contains. Restart Graylog after changing the trust store, because the JVM reads it only once.
+- Enable the new "Skip TLS verification?" option of the input. This restores the previous behavior, which is
+  insecure and allows man-in-the-middle attacks.
+
+This change applies to AMQP inputs that run on Graylog nodes. AMQP inputs that run on a Forwarder change
+with the Forwarder version, not with the Graylog version. Forwarder versions that don't include the updated
+RabbitMQ Java client ignore the "Skip TLS verification?" option and accept any certificate.
+
 ## Configuration File Changes
 
 | Option | Action    | Description |

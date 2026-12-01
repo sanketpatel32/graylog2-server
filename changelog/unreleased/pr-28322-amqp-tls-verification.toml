@@ -1,0 +1,9 @@
+type = "c"
+message = "Breaking change: AMQP inputs with TLS enabled now verify the broker's certificate and hostname. Add a \"Skip TLS verification?\" option to AMQP inputs to restore the previous behavior."
+
+details.user = """
+Inputs fail to connect if the broker certificate is not trusted by the JVM trust store or does not match the
+configured broker hostname. See the upgrade notes for details.
+"""
+
+pulls = ["28322"]
