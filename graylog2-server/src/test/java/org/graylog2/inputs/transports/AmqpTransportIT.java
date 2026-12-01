@@ -159,8 +159,9 @@ class AmqpTransportIT {
     void consumerWithPassiveQueueDeclaration() throws Exception {
         try (Connection connection = rabbitMQConnectionFactory().newConnection(); Channel channel = connection.createChannel()) {
             // simulate the case of an existing queue with custom settings, which would cause a conflict when using
-            // active queue declaration
-            channel.queueDeclare(QUEUE_NAME_PASSIVE, false, false, false, null);
+            // active queue declaration. The queue is durable, because newer brokers reject transient queues that
+            // are not exclusive.
+            channel.queueDeclare(QUEUE_NAME_PASSIVE, true, false, false, Map.of("x-max-length", 1000));
 
             assertThat(queueExists(connection, QUEUE_NAME_PASSIVE)).isTrue();
 
